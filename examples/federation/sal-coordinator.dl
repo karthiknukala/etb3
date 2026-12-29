@@ -1,0 +1,5 @@
+sal_analysis(?algorithm, ?context, ?theorem, ?source, ?sxml, ?candidate, ?check, ?receipt) :-
+    request(?algorithm, ?context, ?theorem, ?source),
+    sal_export(?context, ?theorem, ?source, ?sxml),
+    search(?algorithm, ?sxml, ?candidate),
+    replay(?sxml, ?candidate, ?check, ?receipt).

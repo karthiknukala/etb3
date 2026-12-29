@@ -1,0 +1,42 @@
+[package]
+name = "evidential-toolbus"
+version = "0.1.0"
+edition = "2024"
+default-run = "etb"
+build = "build.rs"
+
+[features]
+default = []
+desktop = ["dep:eframe"]
+federation = ["dep:tonic", "dep:tonic-prost", "dep:prost", "dep:tokio", "dep:tonic-prost-build"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ciborium = "0.2"
+sha2 = "0.10"
+ed25519-dalek = "2"
+rusqlite = { version = "0.37", features = ["bundled"] }
+libloading = "0.8"
+tempfile = "3"
+eframe = { version = "0.33", optional = true, default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+tonic = { version = "0.14", optional = true, features = ["tls-ring"] }
+tonic-prost = { version = "0.14", optional = true }
+prost = { version = "0.14", optional = true }
+tokio = { version = "1", optional = true, features = ["rt-multi-thread", "macros", "sync", "net", "time"] }
+
+[build-dependencies]
+tonic-prost-build = { version = "0.14", optional = true }
+
+[profile.release]
+debug = 0
+strip = "debuginfo"
+
+[[bin]]
+name = "etb"
+path = "src/bin/etb.rs"
+
+[[bin]]
+name = "etb-workbench"
+path = "src/bin/workbench.rs"
+required-features = ["desktop"]

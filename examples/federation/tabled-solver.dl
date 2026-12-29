@@ -1,0 +1,7 @@
+path(?x,?y) :- right_edge(?x,?y).
+path(?x,?z) :- right_edge(?x,?y), remote_path(?y,?z).
+path(?x,?z) :- right_edge(?x,?y), path(?y,?z).
+right_edge(b,c).
+right_edge(d,e).
+
+empty(?x) :- remote_empty(?x).

@@ -1,0 +1,3 @@
+replay(?model, ?candidate, ?check, ?receipt) :-
+    request(?model, ?candidate),
+    replay_model(?model, ?candidate, ?check, ?receipt).

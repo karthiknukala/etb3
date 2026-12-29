@@ -1,0 +1,37 @@
+{
+  "rows": [
+    [
+      "a",
+      "b"
+    ],
+    [
+      "a",
+      "c"
+    ],
+    [
+      "a",
+      "d"
+    ],
+    [
+      "a",
+      "e"
+    ]
+  ],
+  "tables": 5,
+  "rounds": 13,
+  "empty_cycle_completed": true,
+  "unavailable_peer_incomplete": true,
+  "completed_table_aggregate": [
+    "a",
+    "4"
+  ],
+  "completed_table_negation": [
+    "a",
+    "z"
+  ],
+  "shared_event_availability": 0.7416,
+  "probability_policy": "low_availability",
+  "incomplete_peer_never_proves_absence": true,
+  "signed_probability_replayed": true,
+  "probability_tamper_rejected": true
+}

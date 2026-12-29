@@ -1,0 +1,32 @@
+{
+  "Theory": {
+    "name": "higher_order_demo",
+    "parameters": [],
+    "imports": [],
+    "declarations": [
+      {
+        "Type": [
+          "nonnegative",
+          {
+            "Subtype": [
+              {"name":"x","ty":{"Named":"real"}},
+              {"Binary":[">=",{"Name":"x"},{"Integer":0}]}
+            ]
+          }
+        ]
+      },
+      {
+        "Theorem": [
+          "reflexive",
+          {"Forall":[
+            [
+              {"name":"f","ty":{"Function":[[{"name":"n","ty":{"Named":"nat"}}],{"Named":"nonnegative"}]}},
+              {"name":"x","ty":{"Named":"nat"}}
+            ],
+            {"Binary":[">=",{"Apply":[{"Name":"f"},[{"Name":"x"}]]},{"Integer":0}]}
+          ]}
+        ]
+      }
+    ]
+  }
+}

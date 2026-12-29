@@ -1,0 +1,15 @@
+% Negative control. The hold command makes the violating state non-deadlocking.
+sal_late_violation: CONTEXT =
+BEGIN
+  counter: MODULE =
+  BEGIN
+    LOCAL count: [0..2]
+    INITIALIZATION count = 0
+    TRANSITION
+      [ tick: count < 2 --> count' = count + 1
+      [] hold: ELSE --> count' = count
+      ]
+  END;
+
+  below_two: THEOREM counter |- G(count < 2);
+END

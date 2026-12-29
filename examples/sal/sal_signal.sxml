@@ -1,0 +1,86 @@
+(CONTEXT
+  (IDENTIFIER sal_signal)
+  (PARAMETERS)
+  (CONTEXTBODY
+    (MODULEDECLARATION
+      (IDENTIFIER counter)
+      (VARDECLS)
+      (BASEMODULE
+        (LOCALDECL
+          (VARDECL
+            (IDENTIFIER count)
+            (SUBRANGE (NUMERAL "0") (NUMERAL "4"))))
+        (OUTPUTDECL
+          (VARDECL (IDENTIFIER signal) (TYPENAME BOOLEAN)))
+        (INITDECL
+          (SIMPLEDEFINITION
+            (NAMEEXPR count)
+            (RHSEXPRESSION (NUMERAL "0")))
+          (SIMPLEDEFINITION
+            (NAMEEXPR signal)
+            (RHSEXPRESSION (NAMEEXPR FALSE))))
+        (TRANSDECL
+          (SOMECOMMANDS
+            (LABELEDCOMMAND
+              (LABEL wrap)
+              (GUARDEDCOMMAND
+                (GUARD (APPLICATION
+                         (NAMEEXPR =)
+                         (TUPLELITERAL (NAMEEXPR count) (NUMERAL "4"))))
+                (ASSIGNMENTS
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR count))
+                    (RHSEXPRESSION (NUMERAL "0")))
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR signal))
+                    (RHSEXPRESSION (NAMEEXPR FALSE))))))
+            (LABELEDCOMMAND
+              (LABEL raise_signal)
+              (GUARDEDCOMMAND
+                (GUARD (APPLICATION
+                         (NAMEEXPR =)
+                         (TUPLELITERAL (NAMEEXPR count) (NUMERAL "3"))))
+                (ASSIGNMENTS
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR count))
+                    (RHSEXPRESSION (NUMERAL "4")))
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR signal))
+                    (RHSEXPRESSION (NAMEEXPR TRUE))))))
+            (LABELEDCOMMAND
+              (LABEL advance)
+              (GUARDEDCOMMAND
+                (GUARD (APPLICATION
+                         (NAMEEXPR <)
+                         (TUPLELITERAL (NAMEEXPR count) (NUMERAL "3"))))
+                (ASSIGNMENTS
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR count))
+                    (RHSEXPRESSION
+                      (APPLICATION
+                        (NAMEEXPR +)
+                        (TUPLELITERAL (NAMEEXPR count) (NUMERAL "1"))))))))))))
+    (ASSERTIONDECLARATION
+      (IDENTIFIER no_early_signal)
+      (ASSERTIONFORM theorem)
+      (MODULEMODELS
+        (MODULEINSTANCE
+          (MODULENAME counter)
+          (MODULEACTUALS))
+        (APPLICATION
+          (NAMEEXPR G)
+          (APPLICATION
+            (NAMEEXPR NOT)
+            (APPLICATION
+              (NAMEEXPR AND)
+              (TUPLELITERAL
+                (APPLICATION
+                  (NAMEEXPR OR)
+                  (TUPLELITERAL
+                    (APPLICATION
+                      (NAMEEXPR =)
+                      (TUPLELITERAL (NAMEEXPR count) (NUMERAL "0")))
+                    (APPLICATION
+                      (NAMEEXPR =)
+                      (TUPLELITERAL (NAMEEXPR count) (NUMERAL "3")))))
+                (NAMEEXPR signal)))))))))

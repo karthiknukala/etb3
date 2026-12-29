@@ -1,0 +1,107 @@
+(CONTEXT
+  (IDENTIFIER sal_switch)
+  (PARAMETERS)
+  (CONTEXTBODY
+    (MODULEDECLARATION
+      (IDENTIFIER lamp)
+      (VARDECLS)
+      (BASEMODULE
+        (INPUTDECL
+          (VARDECL (IDENTIFIER pressed) (TYPENAME BOOLEAN)))
+        (LOCALDECL
+          (VARDECL
+            (IDENTIFIER count)
+            (SUBRANGE (NUMERAL "0") (NUMERAL "15"))))
+        (OUTPUTDECL
+          (VARDECL (IDENTIFIER light) (TYPENAME BOOLEAN)))
+        (INITDECL
+          (SIMPLEDEFINITION
+            (NAMEEXPR count)
+            (RHSEXPRESSION (NUMERAL "0")))
+          (SIMPLEDEFINITION
+            (NAMEEXPR light)
+            (RHSEXPRESSION (NAMEEXPR FALSE))))
+        (TRANSDECL
+          (SOMECOMMANDS
+            (LABELEDCOMMAND
+              (LABEL press)
+              (GUARDEDCOMMAND
+                (GUARD (NAMEEXPR pressed))
+                (ASSIGNMENTS
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR count))
+                    (RHSEXPRESSION (NUMERAL "1")))
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR light))
+                    (RHSEXPRESSION (NAMEEXPR TRUE))))))
+            (LABELEDCOMMAND
+              (LABEL tick)
+              (GUARDEDCOMMAND
+                (GUARD (APPLICATION
+                         (NAMEEXPR AND)
+                         (TUPLELITERAL
+                           (APPLICATION
+                             (NAMEEXPR AND)
+                             (TUPLELITERAL
+                               (APPLICATION (NAMEEXPR NOT) (NAMEEXPR pressed))
+                               (NAMEEXPR light)))
+                           (APPLICATION
+                             (NAMEEXPR <)
+                             (TUPLELITERAL (NAMEEXPR count) (NUMERAL "15"))))))
+                (ASSIGNMENTS
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR count))
+                    (RHSEXPRESSION
+                      (APPLICATION
+                        (NAMEEXPR +)
+                        (TUPLELITERAL (NAMEEXPR count) (NUMERAL "1"))))))))
+            (LABELEDCOMMAND
+              (LABEL expire)
+              (GUARDEDCOMMAND
+                (GUARD (APPLICATION
+                         (NAMEEXPR AND)
+                         (TUPLELITERAL
+                           (APPLICATION
+                             (NAMEEXPR AND)
+                             (TUPLELITERAL
+                               (APPLICATION (NAMEEXPR NOT) (NAMEEXPR pressed))
+                               (NAMEEXPR light)))
+                           (APPLICATION
+                             (NAMEEXPR =)
+                             (TUPLELITERAL (NAMEEXPR count) (NUMERAL "15"))))))
+                (ASSIGNMENTS
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR count))
+                    (RHSEXPRESSION (NUMERAL "0")))
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR light))
+                    (RHSEXPRESSION (NAMEEXPR FALSE))))))
+            (LABELEDELSECOMMAND
+              (LABEL idle)
+              (ELSECOMMAND (ASSIGNMENTS)))))))
+    (ASSERTIONDECLARATION
+      (IDENTIFIER matches_count)
+      (ASSERTIONFORM theorem)
+      (MODULEMODELS
+        (MODULEINSTANCE
+          (MODULENAME lamp)
+          (MODULEACTUALS))
+        (APPLICATION
+          (NAMEEXPR G)
+          (APPLICATION
+            (NAMEEXPR OR)
+            (TUPLELITERAL
+              (APPLICATION
+                (NAMEEXPR AND)
+                (TUPLELITERAL
+                  (APPLICATION
+                    (NAMEEXPR >)
+                    (TUPLELITERAL (NAMEEXPR count) (NUMERAL "0")))
+                  (NAMEEXPR light)))
+              (APPLICATION
+                (NAMEEXPR AND)
+                (TUPLELITERAL
+                  (APPLICATION
+                    (NAMEEXPR =)
+                    (TUPLELITERAL (NAMEEXPR count) (NUMERAL "0")))
+                  (APPLICATION (NAMEEXPR NOT) (NAMEEXPR light)))))))))))

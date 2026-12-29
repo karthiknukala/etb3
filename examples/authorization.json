@@ -1,0 +1,11 @@
+{
+  "goal": {
+    "Forall": {
+      "Implies": [
+        { "Atom": ["approved", [{"Bound": 0}]] },
+        { "Exists": { "Atom": ["approved", [{"Bound": 0}]] } }
+      ]
+    }
+  },
+  "policy": []
+}

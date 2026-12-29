@@ -1,0 +1,132 @@
+{
+  "release_ready": {
+    "answers": [
+      [
+        "counter"
+      ]
+    ],
+    "completion": "Complete"
+  },
+  "missing_proofs": {
+    "answers": [
+      [
+        "controller",
+        "consecution"
+      ]
+    ],
+    "completion": "Complete"
+  },
+  "metrics": {
+    "answers": [
+      [
+        "pvs",
+        "2",
+        "120",
+        "30",
+        "90",
+        "60"
+      ],
+      [
+        "yices",
+        "3",
+        "60",
+        "10",
+        "40",
+        "20"
+      ]
+    ],
+    "completion": "Complete"
+  },
+  "slow_tool": {
+    "answers": [
+      [
+        "pvs"
+      ]
+    ],
+    "completion": "Complete"
+  },
+  "probabilities": {
+    "plan_available": {
+      "program_id": "c28b2ce3a1b557d46d86aaf45a9867d9e4927a0d94d5b53a07688f58490f8c4a",
+      "completion": "Complete",
+      "worlds": 16,
+      "steps_remaining": 99536,
+      "max_steps": 100000,
+      "max_worlds": 16,
+      "probability_mass": 1.0,
+      "answers": [
+        {
+          "row": [
+            "model_check"
+          ],
+          "probability": 0.54
+        },
+        {
+          "row": [
+            "smt_proof"
+          ],
+          "probability": 0.504
+        }
+      ]
+    },
+    "service_available": {
+      "program_id": "c28b2ce3a1b557d46d86aaf45a9867d9e4927a0d94d5b53a07688f58490f8c4a",
+      "completion": "Complete",
+      "worlds": 16,
+      "steps_remaining": 99536,
+      "max_steps": 100000,
+      "max_worlds": 16,
+      "probability_mass": 1.0,
+      "answers": [
+        {
+          "row": [],
+          "probability": 0.7416
+        }
+      ]
+    },
+    "service_unavailable": {
+      "program_id": "c28b2ce3a1b557d46d86aaf45a9867d9e4927a0d94d5b53a07688f58490f8c4a",
+      "completion": "Complete",
+      "worlds": 16,
+      "steps_remaining": 99536,
+      "max_steps": 100000,
+      "max_worlds": 16,
+      "probability_mass": 1.0,
+      "answers": [
+        {
+          "row": [],
+          "probability": 0.2584
+        }
+      ]
+    },
+    "capacity": {
+      "program_id": "c28b2ce3a1b557d46d86aaf45a9867d9e4927a0d94d5b53a07688f58490f8c4a",
+      "completion": "Complete",
+      "worlds": 16,
+      "steps_remaining": 99536,
+      "max_steps": 100000,
+      "max_worlds": 16,
+      "probability_mass": 1.0,
+      "answers": [
+        {
+          "row": [
+            "0"
+          ],
+          "probability": 0.2584
+        },
+        {
+          "row": [
+            "1"
+          ],
+          "probability": 0.43920000000000003
+        },
+        {
+          "row": [
+            "2"
+          ],
+          "probability": 0.3024
+        }
+      ]
+    }
+  }
+}

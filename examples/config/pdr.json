@@ -1,0 +1,18 @@
+{
+  "yices_library": "/absolute/path/to/libyices.dylib",
+  "rules": "../../programs/pdr.dl",
+  "settings": {
+    "algorithm": "pdr",
+    "solver": "dpll",
+    "interpolation": false,
+    "predecessor_projection": false,
+    "limits": {
+      "steps": 10000,
+      "frames": 32,
+      "refinements": 16,
+      "solver_seconds": 5,
+      "datalog_steps": 20000
+    },
+    "refinement": "sample"
+  }
+}

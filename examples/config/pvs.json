@@ -1,0 +1,30 @@
+{
+  "program": "/absolute/path/to/venv/bin/python",
+  "arguments": [
+    "/absolute/path/to/compatible-pvs/agent/server.py",
+    "mcp",
+    "--pvs",
+    "/absolute/path/to/compatible-pvs/pvs",
+    "--loader",
+    "/absolute/path/to/compatible-pvs/agent/load.lisp",
+    "--viewer",
+    "off"
+  ],
+  "environment": {
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "components": [
+    "/absolute/path/to/compatible-pvs/pvs",
+    "/absolute/path/to/compatible-pvs/agent/server.py",
+    "/absolute/path/to/compatible-pvs/agent/load.lisp"
+  ],
+  "strategy": "(grind)",
+  "strategies": {},
+  "command_wait_seconds": 10,
+  "command_limit_seconds": 60,
+  "poll_interval_ms": 200,
+  "max_polls": 300,
+  "replay_limit_seconds": 60
+}

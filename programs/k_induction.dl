@@ -1,0 +1,13 @@
+next(done, trace, ?answer, none) :-
+    phase(base), make_query(base, ?q), solve(?q, sat, ?answer).
+next(base, advance_base, none, none) :-
+    phase(base), base_remaining(yes), make_query(base, ?q), solve(?q, unsat, ?answer).
+next(step, keep, none, none) :-
+    phase(base), base_remaining(no), make_query(base, ?q), solve(?q, unsat, ?answer).
+next(done, induction, none, none) :-
+    phase(step), make_query(step, ?q), solve(?q, unsat, ?answer).
+next(base, increase_k, none, none) :-
+    phase(step), can_increase(yes), make_query(step, ?q), solve(?q, sat, ?answer).
+next(done, unknown, induction_bound, none) :-
+    phase(step), can_increase(no), make_query(step, ?q), solve(?q, sat, ?answer).
+next(done, unknown, ?reason, ?q) :- recorded_solve(?q, incomplete, ?reason).

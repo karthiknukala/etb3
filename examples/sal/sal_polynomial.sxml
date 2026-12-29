@@ -1,0 +1,43 @@
+(CONTEXT
+  (IDENTIFIER sal_polynomial)
+  (PARAMETERS)
+  (CONTEXTBODY
+    (MODULEDECLARATION
+      (IDENTIFIER recurrence)
+      (VARDECLS)
+      (BASEMODULE
+        (OUTPUTDECL
+          (VARDECL (IDENTIFIER x) (TYPENAME REAL)))
+        (INITDECL
+          (SIMPLEDEFINITION
+            (NAMEEXPR x)
+            (RHSEXPRESSION (NUMERAL "1"))))
+        (TRANSDECL
+          (SOMECOMMANDS
+            (LABELEDCOMMAND
+              (LABEL step)
+              (GUARDEDCOMMAND
+                (GUARD (NAMEEXPR TRUE))
+                (ASSIGNMENTS
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR x))
+                    (RHSEXPRESSION
+                      (APPLICATION
+                        (NAMEEXPR +)
+                        (TUPLELITERAL
+                          (APPLICATION
+                            (NAMEEXPR *)
+                            (TUPLELITERAL (NAMEEXPR x) (NAMEEXPR x)))
+                          (NUMERAL "1"))))))))))))
+    (ASSERTIONDECLARATION
+      (IDENTIFIER nonnegative)
+      (ASSERTIONFORM theorem)
+      (MODULEMODELS
+        (MODULEINSTANCE
+          (MODULENAME recurrence)
+          (MODULEACTUALS))
+        (APPLICATION
+          (NAMEEXPR G)
+          (APPLICATION
+            (NAMEEXPR >=)
+            (TUPLELITERAL (NAMEEXPR x) (NUMERAL "0"))))))))

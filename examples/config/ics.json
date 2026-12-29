@@ -1,0 +1,13 @@
+{
+  "executable": "/absolute/path/to/ics",
+  "arguments": [],
+  "environment": {
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C"
+  },
+  "max_source_bytes": 1000000,
+  "limits": {
+    "seconds": 30,
+    "output_bytes": 2000000
+  }
+}

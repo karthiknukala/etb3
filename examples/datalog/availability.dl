@@ -1,0 +1,12 @@
+% These are independent operational events. Both proof plans share the same host.
+0.9::online(shared_host).
+0.8::online(yices).
+0.7::online(pvs).
+0.6::online(sal).
+
+% Operational capacity for a workflow. Native evidence still establishes safety.
+plan_available(smt_proof) :- online(shared_host), online(yices), online(pvs).
+plan_available(model_check) :- online(shared_host), online(sal).
+service_available() :- plan_available(?plan).
+service_unavailable() :- not service_available().
+capacity(count<?plan>) :- plan_available(?plan).

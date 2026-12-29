@@ -1,0 +1,65 @@
+% F[0] = Init. Frames from 1 start as TRUE.
+% A branch advances only on an explicit solver response.
+next(block, enqueue_bad, ?cube, none) :-
+    phase(scan), make_query(bad, ?q), solve(?q, sat, ?answer), cube(?answer, ?cube).
+next(push, start_push, none, none) :-
+    phase(scan), make_query(bad, ?q), solve(?q, unsat, ?answer).
+
+next(scan, keep, none, none) :- phase(block), queue(empty).
+next(trace, keep, none, none) :-
+    phase(block), queue(pending), make_query(overlap, ?q), solve(?q, sat, ?answer).
+predecessor_answer(?answer) :-
+    phase(block), positive_level(yes), make_query(overlap, ?q0), solve(?q0, unsat, ?a0),
+    make_query(predecessor, ?q), solve(?q, sat, ?answer).
+next(block, enqueue_predecessor, ?cube, none) :-
+    predecessor_answer(?answer), project_predecessor(?answer, found, ?cube).
+next(block, enqueue_predecessor, ?cube, none) :-
+    predecessor_answer(?answer), project_predecessor(?answer, absent, none), cube(?answer, ?cube).
+next(blocking_lemma, keep, none, none) :-
+    phase(block), positive_level(yes), make_query(overlap, ?q0), solve(?q0, unsat, ?a0),
+    make_query(predecessor, ?q), solve(?q, unsat, ?answer).
+
+next(check_lemma, check_lemma, ?lemma, none) :-
+    phase(blocking_lemma), blocking_interpolant(found, ?lemma).
+next(generalize, start_generalize, none, none) :-
+    phase(blocking_lemma), blocking_interpolant(absent, none).
+next(generalize, start_generalize, none, none) :-
+    phase(check_lemma), make_query(lemma_initial, ?q), solve(?q, sat, ?answer).
+next(generalize, start_generalize, none, none) :-
+    phase(check_lemma), make_query(lemma_initial, ?q), solve(?q, unsat, ?answer),
+    make_query(lemma_step, ?step), solve(?step, sat, ?a).
+next(block, learn_lemma, none, none) :-
+    phase(check_lemma), make_query(lemma_initial, ?q), solve(?q, unsat, ?answer),
+    make_query(lemma_step, ?step), solve(?step, unsat, ?a).
+
+next(block, learn, none, none) :- phase(generalize), deletion(done).
+next(generalize, reject_deletion, none, none) :-
+    phase(generalize), deletion(ready), make_query(trial_initial, ?q), solve(?q, sat, ?answer).
+next(generalize, reject_deletion, none, none) :-
+    phase(generalize), deletion(ready), make_query(trial_initial, ?q), solve(?q, unsat, ?answer),
+    make_query(trial_step, ?step), solve(?step, sat, ?a).
+next(generalize, accept_deletion, none, none) :-
+    phase(generalize), deletion(ready), make_query(trial_initial, ?q), solve(?q, unsat, ?answer),
+    make_query(trial_step, ?step), solve(?step, unsat, ?a).
+
+next(push, push_clause, none, none) :-
+    phase(push), push_task(ready), make_query(push, ?q), solve(?q, unsat, ?answer).
+next(push, skip_push, none, none) :-
+    phase(push), push_task(ready), make_query(push, ?q), solve(?q, sat, ?answer).
+next(done, invariant, ?frame, none) :- phase(push), push_task(done), fixed_point(found, ?frame).
+next(scan, extend, none, none) :- phase(push), push_task(done), fixed_point(absent, none).
+
+next(done, trace, ?answer, none) :- phase(trace), make_query(trace, ?q), solve(?q, sat, ?answer).
+next(refine, keep, none, none) :- phase(trace), make_query(trace, ?q), solve(?q, unsat, ?answer).
+refinement(found, ?predicates) :-
+    phase(refine), refinement_mode(interpolate), trace_cut(?cut), trace_interpolant(?cut, found, ?predicates).
+refinement(absent, none) :-
+    phase(refine), refinement_mode(interpolate), trace_cut(?cut), trace_interpolant(?cut, absent, none).
+refinement(?status, ?detail) :-
+    phase(refine), refinement_mode(sample), sample_refinement(?status, ?detail).
+refinement(absent, none) :- phase(refine), refinement_mode(none).
+next(scan, refine, ?predicates, none) :- refinement(found, ?predicates).
+next(done, unknown, refinement_exhausted, none) :- refinement(absent, none).
+
+next(done, unknown, ?reason, ?q) :- recorded_solve(?q, incomplete, ?reason).
+

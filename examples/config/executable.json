@@ -1,0 +1,8 @@
+{
+  "program": "/absolute/path/to/runner",
+  "arguments": [],
+  "environment": {},
+  "inputs": 1,
+  "outputs": 1,
+  "limits": {"seconds": 5, "output_bytes": 100000}
+}

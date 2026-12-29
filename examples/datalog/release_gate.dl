@@ -1,0 +1,22 @@
+% Evidence is collected before deciding which obligations still lack a proof.
+obligation(counter, initiation).
+obligation(counter, consecution).
+obligation(counter, safety).
+obligation(controller, initiation).
+obligation(controller, consecution).
+obligation(controller, safety).
+proved(counter, initiation).
+proved(counter, consecution).
+proved(counter, safety).
+proved(controller, initiation).
+proved(controller, safety).
+
+missing(?model, ?obligation) :-
+    obligation(?model, ?obligation), not proved(?model, ?obligation).
+blocked(?model) :- missing(?model, ?obligation).
+model(?model) :- obligation(?model, ?obligation).
+release_ready(?model) :- model(?model), not blocked(?model).
+
+proof_count(?model, count<?obligation>) :- proved(?model, ?obligation).
+needs_attention(?model, ?count) :-
+    proof_count(?model, ?count), lt(?count, 3).

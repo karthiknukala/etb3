@@ -1,0 +1,18 @@
+{
+  "well_formed": "/absolute/path/to/sal-3.3/bin/sal-wfc",
+  "exporter": "/absolute/path/to/sal-3.3/bin/salenv",
+  "model_checker": "/absolute/path/to/sal-3.3/bin/sal-smc",
+  "model_checker_arguments": [],
+  "components": [
+    "/absolute/path/to/native/salenv-exec"
+  ],
+  "environment": {
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C"
+  },
+  "max_source_bytes": 1000000,
+  "limits": {
+    "seconds": 30,
+    "output_bytes": 2000000
+  }
+}

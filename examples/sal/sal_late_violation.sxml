@@ -1,0 +1,50 @@
+(CONTEXT
+  (IDENTIFIER sal_late_violation)
+  (PARAMETERS)
+  (CONTEXTBODY
+    (MODULEDECLARATION
+      (IDENTIFIER counter)
+      (VARDECLS)
+      (BASEMODULE
+        (LOCALDECL
+          (VARDECL
+            (IDENTIFIER count)
+            (SUBRANGE (NUMERAL "0") (NUMERAL "2"))))
+        (INITDECL
+          (SIMPLEDEFINITION
+            (NAMEEXPR count)
+            (RHSEXPRESSION (NUMERAL "0"))))
+        (TRANSDECL
+          (SOMECOMMANDS
+            (LABELEDCOMMAND
+              (LABEL tick)
+              (GUARDEDCOMMAND
+                (GUARD (APPLICATION
+                         (NAMEEXPR <)
+                         (TUPLELITERAL (NAMEEXPR count) (NUMERAL "2"))))
+                (ASSIGNMENTS
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR count))
+                    (RHSEXPRESSION
+                      (APPLICATION
+                        (NAMEEXPR +)
+                        (TUPLELITERAL (NAMEEXPR count) (NUMERAL "1"))))))))
+            (LABELEDELSECOMMAND
+              (LABEL hold)
+              (ELSECOMMAND
+                (ASSIGNMENTS
+                  (SIMPLEDEFINITION
+                    (NEXTOPERATOR (NAMEEXPR count))
+                    (RHSEXPRESSION (NAMEEXPR count))))))))))
+    (ASSERTIONDECLARATION
+      (IDENTIFIER below_two)
+      (ASSERTIONFORM theorem)
+      (MODULEMODELS
+        (MODULEINSTANCE
+          (MODULENAME counter)
+          (MODULEACTUALS))
+        (APPLICATION
+          (NAMEEXPR G)
+          (APPLICATION
+            (NAMEEXPR <)
+            (TUPLELITERAL (NAMEEXPR count) (NUMERAL "2"))))))))

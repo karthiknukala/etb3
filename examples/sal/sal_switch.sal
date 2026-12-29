@@ -1,0 +1,19 @@
+% ETB1 switch example, with the count kept in its reachable range.
+sal_switch: CONTEXT =
+BEGIN
+  lamp: MODULE =
+  BEGIN
+    INPUT pressed: BOOLEAN
+    LOCAL count: [0..15]
+    OUTPUT light: BOOLEAN
+    INITIALIZATION count = 0; light = FALSE
+    TRANSITION
+      [ press: pressed --> count' = 1; light' = TRUE
+      [] tick: NOT pressed AND light AND count < 15 --> count' = count + 1
+      [] expire: NOT pressed AND light AND count = 15 --> count' = 0; light' = FALSE
+      [] idle: ELSE -->
+      ]
+  END;
+
+  matches_count: THEOREM lamp |- G((count > 0 AND light) OR (count = 0 AND NOT light));
+END

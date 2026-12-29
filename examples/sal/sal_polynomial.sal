@@ -1,0 +1,12 @@
+% The polynomial recurrence x' = x*x + 1 exercises real arithmetic in MCSAT.
+sal_polynomial: CONTEXT =
+BEGIN
+  recurrence: MODULE =
+  BEGIN
+    OUTPUT x: REAL
+    INITIALIZATION x = 1
+    TRANSITION [ step: TRUE --> x' = x * x + 1 ]
+  END;
+
+  nonnegative: THEOREM recurrence |- G(x >= 0);
+END

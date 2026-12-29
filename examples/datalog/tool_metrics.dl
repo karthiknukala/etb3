@@ -1,0 +1,10 @@
+% Equal durations belong to separate invocations and both contribute to a sum.
+completed(yices, run1, 10).
+completed(yices, run2, 10).
+completed(yices, run3, 40).
+completed(pvs, run4, 90).
+completed(pvs, run5, 30).
+
+metrics(?tool, count<?run>, sum<?ms>, min<?ms>, max<?ms>, avg<?ms>) :-
+    completed(?tool, ?run, ?ms).
+slow_tool(?tool) :- metrics(?tool, ?n, ?sum, ?min, ?max, ?avg), gt(?avg, 50).

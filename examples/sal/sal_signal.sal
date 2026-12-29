@@ -1,0 +1,21 @@
+% ETB1 counter example. The post-step assertion becomes a state invariant.
+sal_signal: CONTEXT =
+BEGIN
+  counter: MODULE =
+  BEGIN
+    LOCAL count: [0..4]
+    OUTPUT signal: BOOLEAN
+
+    INITIALIZATION
+      count = 0;
+      signal = FALSE
+
+    TRANSITION
+      [ wrap: count = 4 --> count' = 0; signal' = FALSE
+      [] raise_signal: count = 3 --> count' = 4; signal' = TRUE
+      [] advance: count < 3 --> count' = count + 1
+      ]
+  END;
+
+  no_early_signal: THEOREM counter |- G(NOT ((count = 0 OR count = 3) AND signal));
+END

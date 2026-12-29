@@ -1,0 +1,13 @@
+{
+  "well_formed": "/absolute/path/to/sal-3.3/bin/sal-wfc",
+  "exporter": "/absolute/path/to/sal-3.3/bin/salenv",
+  "model_checker": "/absolute/path/to/sal-3.3/bin/sal-inf-bmc",
+  "model_checker_arguments": ["-i", "-d", "10", "-s", "smtlib2"],
+  "components": ["/absolute/path/to/native/salenv-exec", "/absolute/path/to/yices-smt2"],
+  "environment": {
+    "PATH": "/usr/bin:/bin", "LC_ALL": "C",
+    "SAL_SMTLIB2_COMMAND": "/absolute/path/to/yices-smt2"
+  },
+  "max_source_bytes": 1000000,
+  "limits": {"seconds": 30, "output_bytes": 2000000}
+}

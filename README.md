@@ -1,389 +1,137 @@
-# etb3
+# Evidential Toolbus
 
-Peer-to-peer Evidential Tool Bus prototype in C11 with:
+ETB coordinates verification tools through Datalog and checks their evidence with Cyberlogic. The SAL node checks a safety theorem and exports native SXML. The Yices node searches for an inductive invariant or a k-induction bound. The PVS node uses the same SXML and the search result to reconstruct, prove and replay the obligations. The coordinator combines the signed results into a certificate. [Coordinator rule](examples/federation/sal-coordinator.dl)
 
-- stratified Datalog
-- `says`
-- `speaks_for`
-- interpreted predicates via subprocess adapters
-- deterministic trace and certificate export
-- seed-based service discovery and route exchange
-- snapshot/signer scaffolding
-- Rust proof sidecar
+## Build and configure
 
-## Architecture Docs
-
-Detailed architecture and communication diagrams live in:
-
-- [docs/README.md](/Users/e35480/projects/misc/ETB/etb3/docs/README.md)
-- [docs/architecture.md](/Users/e35480/projects/misc/ETB/etb3/docs/architecture.md)
-- [docs/ui-dashboard.md](/Users/e35480/projects/misc/ETB/etb3/docs/ui-dashboard.md)
-
-Top-level system view:
-
-```mermaid
-flowchart LR
-  User["Operator / etbctl"] --> Client["Live ETB node"]
-  Client --> Engine["Datalog engine<br/>says / speaks_for / negation"]
-  Engine --> Registry["Seed-discovered route cache"]
-  Engine --> Trace["Trace + certificate builder"]
-  Trace --> Prover["Rust proof sidecar"]
-  Engine --> Peer["Remote ETB peers"]
-  Peer --> Engine
-  Client --> Output[".cert.cbor / .proof / chain/"]
-```
-
-The full docs page adds a fuller component diagram plus sequence diagrams for:
-
-- seed discovery bootstrap
-- two-node banking
-- four-node visa coalescing
-- independent proof verification
-
-Temporal semantics today:
-
-- `A @ t` is enforced against the local node clock
-- `A at T` is currently an exact-match temporal tag, not a verified chain anchor
-- temporal annotations are committed into certificates/traces/proofs, but their
-  truth is not independently attested yet
-
-The fuller explanation is in
-[docs/architecture.md](/Users/e35480/projects/misc/ETB/etb3/docs/architecture.md).
-
-## Live UI
-
-The repo now includes a local React dashboard that visualizes live ETB nodes,
-query phases, and inter-node communication.
-
-Start it with a single command:
+From the project root, build the federation CLI with Rust, Cargo and `protoc`. The command writes `target/release/etb`. The release profile disables and strips debug information. The loopback demo runner uses Python 3 and an OpenSSL executable.
 
 ```sh
-npm run ui -- --port 4090
+cargo build --release --locked --no-default-features --features federation --bin etb --target-dir target
 ```
 
-Then launch live nodes or a demo script. As nodes come up they will appear in
-the graph, and incoming communications are rendered as animated dots moving
-between nodes.
-
-The dashboard also includes a control deck:
-
-- a query line that can send a live query to a running node such as `client` or
-  `customer`
-- node launch buttons for the banking and visa example topologies
-- a scrollable node catalog loaded from
-  [ui/node-presets.json](/Users/e35480/projects/misc/ETB/etb3/ui/node-presets.json),
-  so you can extend the list without editing the dashboard server
-- collapsible example groups so large scenario catalogs stay compact
-- a proof-check button that runs the bundled verifier on the most recent
-  certificate/proof artifacts returned by the dashboard query
-- a trace button that opens the per-query Datalog inference stream over the graph
-- highlighted logic-hop entries so remote Datalog invocations stand out from
-  seed-discovery traffic
-- an event-stream overlay so logs and topology stay in the same view without
-  top-level scrolling
-
-The UI persists its own logs and query artifacts under:
-
-- `.etb/ui-dashboard/logs/`
-- `.etb/ui-dashboard/queries/`
-
-The UI guide is in
-[docs/ui-dashboard.md](/Users/e35480/projects/misc/ETB/etb3/docs/ui-dashboard.md).
-
-## What Is Distributed Today
-
-The repo now has a live distributed mode built around long-running TCP nodes:
-
-- `etbd serve ... --listen HOST:PORT` starts a node that stays alive and answers
-  remote proof queries
-- `etbctl query HOST:PORT 'goal(...)'` queries a live node over localhost/TCP
-- nodes can bootstrap with `--seed HOST:PORT`
-- nodes exchange route snapshots during announces, queries, and registry fetches
-- when a clause body contains a remote `K says A`, the node can automatically
-  resolve a live endpoint for principal `K`, query that peer, verify the
-  returned proof bundle, import the certificate answers, and continue deriving
-  the local result
-- explicit `--peer PRINCIPAL=HOST:PORT` routing is still supported as a manual
-  override, but the examples no longer require it
-
-That is what makes the current prototype distributed: proofs and claims can be
-resolved by live nodes over the network instead of exchanging certificate files
-manually.
-
-What is still not finished:
-
-- signed discovery records
-- heartbeat-based liveness and failure detection
-- TLS transport
-- stronger membership semantics than best-effort route propagation
-
-So the live mode is real distributed query execution with seed-based discovery
-and route propagation, but not yet the full signed heartbeat/TLS system from
-the long-term plan.
-
-## Build
+Create a configuration directory from the project root, then fill in the paths for your SAL, Yices and PVS installations.
 
 ```sh
-cmake -S . -B build
-cmake --build build -j4
+mkdir -p .etb
+mkdir .etb/config && cp examples/config/*.json .etb/config/
 ```
 
-Build the current proof sidecar when you want proof generation and proof
-verification:
+- In the SAL config, set `well_formed` to `sal-wfc`, `exporter` to `salenv`, and `model_checker` to the checker for your model. The finite-state examples use `sal-smc`. ETB appends the source filename and theorem to `model_checker_arguments` and requires one unambiguous verdict. [Finite SAL config](examples/config/sal.json) · [SAL induction config](examples/config/sal-mcsat.json)
+- In the search profile, set `yices_library` to the Yices shared library and `rules` to the Datalog program. Choose `pdr` or `k-induction` and `dpll` or `mcsat`. The profile controls blocking interpolation, predecessor projection, refinement and resource limits. `refinement` selects `none`, `sample` or `interpolate`. Interpolation requires the MCSAT solver and a Yices library built with that capability. [PDR](examples/config/pdr.json) · [k-induction](examples/config/k-induction.json) · [MCSAT](examples/config/pdr-mcsat.json)
+- In the PVS config, specify the compatible PVS MCP server command, its environment and proof time limits. Use `strategy` as the default and `strategies` to override it by obligation name. ETB keeps the MCP process open across the replay workflow and uses PVS session IDs for proof commands. [PVS config](examples/config/pvs.json)
+
+Relative path fields resolve from the file that declares them. The search templates' relative `rules` paths work in `.etb/config/`. If you put the configs elsewhere, adjust those paths. Use absolute paths for files named inside tool arguments and environment values. SAL, PVS, ICS and executable providers start child processes in separate working directories with the configured environment.
+
+List files that affect the tool run in the SAL and PVS `components` arrays, including any native runtime binaries, bridge source, prelude or strategy files used by the configuration. ETB hashes the configured launch executables and the listed components. The search contract records the Yices library digest, search settings and full rule text. These commands let the verifier capture the pins from an approved installation.
 
 ```sh
-cargo build --manifest-path adapters/zk-trace-check/Cargo.toml
+target/release/etb describe-search .etb/config/pdr.json
+target/release/etb identify-sal .etb/config/sal.json
+target/release/etb identify-pvs .etb/config/pvs.json
 ```
 
-Install the React dashboard dependencies once:
+## Run the SAL workflow
+
+From the project root, select an available port range and supply the path to OpenSSL. The demo uses four consecutive loopback ports. The artifacts directory must be new.
 
 ```sh
-npm install
+python3 examples/federation/run-local.py \
+  --etb target/release/etb --openssl /path/to/openssl \
+  --network examples/federation/network.json --port 41051 \
+  --sal .etb/config/sal.json --pvs .etb/config/pvs.json \
+  --search-profile signal-pdr .etb/config/pdr.json --profile signal-pdr \
+  --model examples/sal/sal_signal.sal --theorem no_early_signal \
+  --artifacts signal-run
 ```
 
-## Manual Test Invocation
-
-Run the C test executable directly:
+Repeat `--search-profile NAME FILE` to register additional profiles. The value given to `--profile` selects a registered name. The runner stops the nodes before checking the certificate and exercises rejection of altered source, policy, search settings, Datalog search rules and certificate bytes. It saves `workflow.cbor`, `trust.json` and `model.sxml` under `--artifacts`.
 
 ```sh
-./build/etb_tests
+target/release/etb check-sal-workflow signal-run/workflow.cbor signal-run/trust.json \
+  examples/sal/sal_signal.sal no_early_signal signal-pdr
 ```
 
-Run the whole CTest suite:
+The checker takes the exact SAL source, whose filename stem supplies the context name, plus the theorem and the registered search profile name. It reconstructs the obligations, checks the authorization and Datalog derivations, and verifies the Cyberlogic proof over the signed evidence. It uses attestations from SAL for the source verdict and from PVS for native proof replay. For independent verification, obtain `trust.json` from the verifier's approved keys, policies, programs and tool pins. Fresh runs have their own keys, signatures, timestamps and replay paths. [Recorded certificates and replay commands](../toolbus-sal-demo/README.md)
+
+## Run locally
+
+Export the source to SXML, or use a native SXML export supplied with the examples. `verify` takes a search profile file and an SXML model. Its JSON report distinguishes a proof candidate, a validated counterexample and an unknown result. Add `--pvs PVS_CONFIG WORKSPACE` to replay a candidate in PVS and inspect `pvs_replay.verified` in the report. Add `--events` to emit search events on stderr.
 
 ```sh
-ctest --test-dir build --output-on-failure
+target/release/etb sal-export .etb/config/sal.json \
+  examples/sal/sal_signal.sal no_early_signal signal.sxml
+target/release/etb verify .etb/config/pdr.json signal.sxml \
+  --pvs .etb/config/pvs.json .etb/proofs
 ```
 
-Run just the two-node banking integration test:
+The importer accepts one unparameterized SAL base module and one `G(state predicate)` theorem. It supports Boolean, integer, natural and real variables, integer subranges, polynomial arithmetic, initial assignments and guarded transitions. Initialization and the theorem use state variables. Guards may refer to inputs, and an omitted state assignment preserves its value. Concrete counterexample validation covers Boolean and checked integer values. [SAL models and SXML exports](examples/sal/)
+
+## Configure federation nodes
+
+`etb serve NODE_CONFIG` reads a JSON node configuration. The loopback runner creates temporary node configurations from its network manifest. Use the node configuration fields below when running nodes directly. [Loopback manifest](examples/federation/network.json) · [Node configuration schema](src/federation.rs)
+
+| Fields | Purpose |
+| --- | --- |
+| `listen`, `tls_cert`, `tls_key`, `client_ca` | Listen address, node TLS certificate and key, and trusted client CA |
+| `signing_key`, `database`, `program` | Path to a raw 32-byte Ed25519 signing seed, SQLite store and Datalog program |
+| `policy`, `exports`, `request_inputs` | Cyberlogic policy, exported predicates and the exact input arities for exports that consume a synthetic `request` fact |
+| `peers`, `routes`, `providers` | Peer endpoints and keys, remote predicate routes and local tool bindings |
+| `tabled_exports`, `artifact_readers`, `limits` | Tabled relations, principals permitted to fetch artifacts, and node budgets |
+
+A peer has an HTTPS `endpoint`, a `principal` as a 32-byte JSON array and a `server_ca` path. A route maps a local predicate to a named `peer`, its exported `predicate` and the number of bound `inputs`. `etb principal SIGNING_KEY` prints the public key as hex for use in a `may_query` policy atom. Query deadlines and hop limits must be compatible across nodes. [Authorization implementation](src/federation.rs)
+
+Use `etb query NODE_CONFIG PEER RELATION [PREFIX...]` to read the signed event stream. For a direct safety query, use a client configuration with a peer entry for the coordinator and a key authorized by its policy. Pass the coordinator's entry relation and registered profile name. Providing `--certificate` produces the checked certificate. Providing `--sxml` alongside it writes the exact SXML carried in the evidence.
 
 ```sh
-ctest --test-dir build -R etb_two_node_banking --output-on-failure
+target/release/etb federated-sal-verify client.json coordinator sal_analysis \
+  examples/sal/sal_signal.sal no_early_signal signal-pdr \
+  --certificate workflow.cbor trust.json --sxml signal.sxml
 ```
 
-Run the live discovery banking and visa integrations:
+The trust file's four authorities each pin a public key, full Datalog program text and Cyberlogic policy. Its stage bindings identify the coordinator route, the remote export, and the provider relation. Its other fields pin the coordinator entry relation, the approved search contracts, and the fingerprints printed by `identify-sal` and `identify-pvs`. [Example trust file](../toolbus-sal-demo/signal-pdr/trust.json)
+
+For cross-node recursion, list the eligible positive Datalog exports in `tabled_exports` and configure the dependency routes. A stratified consumer can apply negation and aggregation to completed table results. The coordinator runs demand tables to a fixed point. An empty cycle completes with zero answers. An unavailable peer or exhausted distributed budget yields `Incomplete`. Tabled evaluation covers Datalog rules and remote tabled calls.
 
 ```sh
-ctest --test-dir build -R etb_live_seed_banking --output-on-failure
+python3 examples/federation/run-local.py \
+  --etb target/release/etb --openssl /path/to/openssl \
+  --network examples/federation/network.json --port 41061 --tables-only
 ```
+
+## Bind a tool to a predicate
+
+The names in `providers` are Datalog predicate names. Bind each to one local provider or configure a remote route for it in `routes`. In Rust, implement `datalog::Provider` to integrate directly with the evaluator. [Provider trait](src/datalog.rs)
+
+| `kind` | Binding fields | Bound inputs | Output columns |
+| --- | --- | --- | --- |
+| `sal` | `configuration` | Context, theorem, SAL source | SXML |
+| `yices` | `profiles`, `max_evidence_bytes` | Profile name, SXML | Search conclusion |
+| `pvs` | `configuration`, `workspace` | SXML, search conclusion | Replay report, receipt digest |
+| `ics` | `configuration` | ICS script text | Status, transcript report |
+| `executable` | `configuration` | Configured input columns | Configured output columns |
+| `probability` | `program`, `max_steps`, `max_worlds` | Query relation | Encoded result tuple, marginal probability |
+
+An executable provider reads one JSON object from stdin, such as `{"relation":"translate","inputs":["argument"]}`, and writes one JSON object to stdout, such as `{"rows":[["result"]]}`. Return only the output columns. Use an empty `rows` list to return zero answers and stderr for diagnostics. ETB enforces the configured input and output arities and the time and output budgets. Executable and ICS results can participate in signed Datalog queries. The safety certificate checker validates the SAL, Yices and PVS evidence types. `check-probability` verifies a probability attestation against an expected public key and independently replays the calculation. [Executable config](examples/config/executable.json) · [ICS config](examples/config/ics.json) · [ICS script](examples/linear.ics)
+
+## Negation, aggregates and probabilities
+
+Datalog supports stratified `not`, grouped `count`, `sum`, `min`, `max` and `avg` aggregates, and numeric comparisons. A separate probability query evaluates independent annotated facts over bounded possible worlds, preserving shared dependencies across alternative derivations. The examples find missing proofs, summarize tool timings, estimate workflow availability and query completed recursive tables across nodes. [Syntax, semantics and demonstrations](examples/datalog/README.md)
 
 ```sh
-ctest --test-dir build -R etb_live_seed_visa --output-on-failure
+python3 examples/datalog/run-demo.py --etb target/release/etb
+target/release/etb datalog examples/datalog/release_gate.dl missing 100000
+target/release/etb probability examples/datalog/availability.dl capacity 100000 16
 ```
 
-Run the banking integration script yourself:
+## Exercise the engines
 
 ```sh
-/bin/zsh tests/integration/two_node_banking.sh "$PWD" "$PWD/build"
+target/release/etb datalog examples/reachability.dl path 10000
+target/release/etb prove examples/authorization.json authorization.cbor 10000 32
+target/release/etb check-proof examples/authorization.json authorization.cbor
+target/release/etb emit-pvs examples/higher-order.json
+target/release/etb elaborate-pvs examples/higher-order.json .etb/config/pvs.json .etb/elaboration
 ```
 
-Add `--verbose` when you want the script to print each command it runs:
-
-```sh
-/bin/zsh tests/integration/two_node_banking.sh "$PWD" "$PWD/build" --verbose
-```
-
-Run the live discovery integrations yourself:
-
-```sh
-/bin/zsh tests/integration/live_seed_banking.sh "$PWD" "$PWD/build"
-```
-
-```sh
-/bin/zsh tests/integration/live_seed_visa.sh "$PWD" "$PWD/build"
-```
-
-The integration and demo shell scripts all support `--verbose` for command
-tracing and log-path output.
-
-The integration script assumes:
-
-- you are running from the repository root
-- `cmake --build build -j4` has completed
-- `cargo build --manifest-path adapters/zk-trace-check/Cargo.toml` has completed
-
-## Writing Your Own Tests
-
-There are two current test styles.
-
-### 1. C unit/integration tests
-
-The existing executable is [`tests/test_main.c`](/Users/e35480/projects/misc/ETB/etb3/tests/test_main.c).
-Add a new `static void test_...` function, call it from `main`, then rebuild:
-
-```sh
-cmake --build build -j4
-./build/etb_tests
-```
-
-This is the right place for:
-
-- parser tests
-- local engine tests
-- delegation/negation tests
-- direct capability invocation tests
-- snapshot/certificate tests
-
-### 2. Shell integration tests
-
-Put a script under [`tests/integration`](/Users/e35480/projects/misc/ETB/etb3/tests/integration)
-and register it with `add_test(...)` in
-[`CMakeLists.txt`](/Users/e35480/projects/misc/ETB/etb3/CMakeLists.txt).
-The existing banking script is the template:
-
-- [`tests/integration/two_node_banking.sh`](/Users/e35480/projects/misc/ETB/etb3/tests/integration/two_node_banking.sh)
-
-This is the right place for:
-
-- multi-process flows
-- certificate import/export tests
-- proof generation/verification tests
-- end-to-end example scenarios
-
-There is a more detailed test-writing note in
-[`tests/README.md`](/Users/e35480/projects/misc/ETB/etb3/tests/README.md).
-
-## Run a Query
-
-```sh
-./build/etbd path/to/program.etb 'query(term)'
-```
-
-`etbd` also supports:
-
-- `--import-cert FILE` to import answers from another node's certificate
-- `--cert-out FILE` to write the CBOR certificate bundle
-- `--proof-out FILE` to generate the current end-to-end proof bundle
-- `--verify-proof` to verify the generated proof immediately
-- `--prover PATH` to select the proof sidecar binary
-
-## Run a Live Node
-
-```sh
-./build/etbd serve path/to/program.etb \
-  --node-id my-node \
-  --listen 127.0.0.1:7601 \
-  --seed 127.0.0.1:7602 \
-  --prover ./adapters/zk-trace-check/target/debug/zk-trace-check
-```
-
-You can still pin a manual route with `--peer PRINCIPAL=HOST:PORT`, but the
-seed-based discovery path is the preferred way to launch the live examples.
-
-Query a live node:
-
-```sh
-./build/etbctl query 127.0.0.1:7601 'goal(term)' \
-  --cert-out /tmp/result.cert.cbor \
-  --proof-out /tmp/result.proof \
-  --bundle-dir /tmp/result-chain \
-  --verify-proof \
-  --prover ./adapters/zk-trace-check/target/debug/zk-trace-check
-```
-
-## Included Sample Adapters
-
-- `sample_concat`: deterministic capability returning a concatenated string
-- `sample_receipt`: evidence-producing capability returning a digest receipt
-
-## Proof Sidecar
-
-The Rust sidecar lives in [`adapters/zk-trace-check`](adapters/zk-trace-check) and
-currently provides commands for:
-
-- `segment-prove`
-- `fold`
-- `prove`
-- `verify`
-
-`prove` emits a proof bundle for a certificate, and `verify` checks that proof
-bundle against the certificate. The current backend is
-`ristretto-pedersen-opening-v1`: it hashes the certificate with SHA-256, binds
-that hash into a Pedersen-style commitment on the Ristretto group, and proves
-knowledge of the opening with a Schnorr-style non-interactive proof.
-
-That means the backend is now a real cryptographic proof/verifier flow, not the
-old deterministic placeholder. It still does not prove full ETB derivation
-semantics yet. The statement being proved today is a certificate-bound opening
-relation, not the eventual trace-check circuit from the long-term plan.
-
-## Example Suite
-
-The examples directory now includes:
-
-- banking: two-node customer/teller certificate exchange
-- visa: two-node applicant/consulate certificate exchange
-- live-banking: two live nodes that query each other over ports
-- live-visa: four live nodes with client -> authority -> delegates
-- delegation: transitive `speaks_for`
-- negation: stratified negation-as-failure
-- tooling: interpreted predicate pipeline using the sample adapters
-- temporal: `@ t` and `at T` matching
-
-See [`examples/README.md`](/Users/e35480/projects/misc/ETB/etb3/examples/README.md)
-for exact commands for each example.
-
-## Two-Node Banking Example
-
-This repo includes a customer node and a teller node:
-
-- customer program: [examples/banking/customer.etb](/Users/e35480/projects/misc/ETB/etb3/examples/banking/customer.etb)
-- teller program: [examples/banking/teller.etb](/Users/e35480/projects/misc/ETB/etb3/examples/banking/teller.etb)
-
-Build both the C binaries and the proof sidecar:
-
-```sh
-cmake -S . -B build
-cmake --build build -j4
-cargo build --manifest-path adapters/zk-trace-check/Cargo.toml
-```
-
-Run the customer node to emit a certificate and full proof bundle for the
-withdrawal request:
-
-```sh
-./build/etbd \
-  examples/banking/customer.etb \
-  'customer says withdrawal_request(tx1001,alice,50)' \
-  --cert-out /tmp/customer.cert.cbor \
-  --proof-out /tmp/customer.proof \
-  --prover ./adapters/zk-trace-check/target/debug/zk-trace-check \
-  --verify-proof
-```
-
-Run the teller node, import the customer's certificate, derive approval, and
-emit its own proof bundle:
-
-```sh
-./build/etbd \
-  examples/banking/teller.etb \
-  'approved(tx1001,alice,50)' \
-  --import-cert /tmp/customer.cert.cbor \
-  --cert-out /tmp/teller.cert.cbor \
-  --proof-out /tmp/teller.proof \
-  --prover ./adapters/zk-trace-check/target/debug/zk-trace-check \
-  --verify-proof
-```
-
-You can also verify either proof bundle directly:
-
-```sh
-./adapters/zk-trace-check/target/debug/zk-trace-check verify \
-  /tmp/customer.cert.cbor \
-  /tmp/customer.proof
-```
-
-The same file-based flow is exercised automatically by the integration test
-`etb_two_node_banking`, while the live discovery flow is exercised by
-`etb_live_seed_banking`.
-
-## Current Limits
-
-- The proof sidecar now uses a real cryptographic proof relation, but it still
-  is not the final trace-checking ZK proof for ETB derivations.
-- The file-based multi-node examples still model distributed exchange by
-  importing certificate files between separate `etbd` invocations.
-- The live node discovery protocol is seed-based and best-effort. It does not
-  yet provide signed heartbeats, revocation, or transport security.
-- The peer membership, TLS, and registry layers are still not production
-  complete.
+Run `target/release/etb --help` for the CLI argument reference.

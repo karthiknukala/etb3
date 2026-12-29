@@ -1,0 +1,18 @@
+{
+  "yices_library": "/absolute/path/to/libyices.dylib",
+  "rules": "../../programs/k_induction.dl",
+  "settings": {
+    "algorithm": "k-induction",
+    "solver": "dpll",
+    "interpolation": false,
+    "predecessor_projection": false,
+    "limits": {
+      "steps": 10000,
+      "frames": 32,
+      "refinements": 0,
+      "solver_seconds": 5,
+      "datalog_steps": 20000
+    },
+    "refinement": "none"
+  }
+}

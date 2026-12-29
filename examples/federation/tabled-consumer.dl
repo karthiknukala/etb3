@@ -1,0 +1,11 @@
+% This consumer runs after the coordinator completes its recursive path tables.
+% e is reachable. z has no path from a.
+destination(e).
+destination(z).
+collected(?from, ?to) :- request(?from), remote_completed_paths(?from, ?to).
+unreachable(?from, ?to) :- request(?from), destination(?to), not collected(?from, ?to).
+reachability_summary(?from, count<?to>) :- collected(?from, ?to).
+
+% Marginals supplied by a configured probability provider can drive policy.
+availability(?relation, ?probability) :- request(?relation), estimate(?relation, ?tuple, ?probability).
+low_availability(?relation) :- availability(?relation, ?probability), lt(?probability, 0.8).

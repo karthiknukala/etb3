@@ -1,0 +1,13 @@
+syntax = "proto3";
+package etb.node.v1;
+service Node {
+  rpc Query (QueryRequest) returns (stream QueryEvent);
+  rpc Table (TableRequest) returns (TableReply);
+  rpc Artifact (ArtifactRequest) returns (ArtifactReply);
+}
+message QueryRequest { bytes signed_query = 1; }
+message QueryEvent { bytes signed_event = 1; }
+message ArtifactRequest { bytes signed_request = 1; }
+message ArtifactReply { bytes content = 1; }
+message TableRequest { bytes round = 1; }
+message TableReply { bytes signed_round = 1; }

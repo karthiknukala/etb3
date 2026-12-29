@@ -1,0 +1,3 @@
+search(?algorithm, ?model, ?candidate) :-
+    request(?algorithm, ?model),
+    search_model(?algorithm, ?model, ?candidate).

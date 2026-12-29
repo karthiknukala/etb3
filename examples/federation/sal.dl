@@ -1,0 +1,3 @@
+sal_export(?context, ?theorem, ?source, ?sxml) :-
+    request(?context, ?theorem, ?source),
+    export_sal_model(?context, ?theorem, ?source, ?sxml).

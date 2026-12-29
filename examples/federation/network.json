@@ -1,0 +1,68 @@
+{
+  "host": "localhost",
+  "bind": "127.0.0.1",
+  "certificate_days": 1,
+  "rsa_bits": 2048,
+  "startup_seconds": 15,
+  "shutdown_seconds": 5,
+  "limits": {
+    "query_seconds": 180,
+    "hops": 8,
+    "connect_seconds": 5,
+    "max_events": 10000,
+    "inference_steps": 50000,
+    "policy_steps": 8000,
+    "policy_depth": 24,
+    "table_count": 512,
+    "table_rounds": 4096,
+    "table_answers": 4096
+  },
+  "workflow": {
+    "entry": "sal_analysis",
+    "program": "sal-coordinator.dl",
+    "max_search_evidence_bytes": 1500000,
+    "stages": {
+      "sal": {
+        "program": "sal.dl",
+        "route": "sal_export",
+        "export": "sal_export",
+        "provider": "export_sal_model",
+        "inputs": 3
+      },
+      "solver": {
+        "program": "solver.dl",
+        "route": "search",
+        "export": "search",
+        "provider": "search_model",
+        "inputs": 2
+      },
+      "checker": {
+        "program": "checker.dl",
+        "route": "replay",
+        "export": "replay",
+        "provider": "replay_model",
+        "inputs": 2
+      }
+    }
+  },
+  "tables": {
+    "coordinator_program": "tabled-coordinator.dl",
+    "solver_program": "tabled-solver.dl",
+    "routes": {
+      "remote_path": {
+        "predicate": "path",
+        "inputs": 1
+      },
+      "remote_empty": {
+        "predicate": "empty",
+        "inputs": 0
+      }
+    },
+    "consumer_program": "tabled-consumer.dl",
+    "probability_program": "../datalog/availability.dl",
+    "probability_limits": {
+      "max_steps": 100000,
+      "max_worlds": 16
+    }
+  }
+}
