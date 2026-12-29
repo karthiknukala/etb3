@@ -67,6 +67,22 @@ target/release/etb verify .etb/config/pdr.json signal.sxml \
 
 The importer accepts one unparameterized SAL base module and one `G(state predicate)` theorem. It supports Boolean, integer, natural and real variables, integer subranges, polynomial arithmetic, initial assignments and guarded transitions. Initialization and the theorem use state variables. Guards may refer to inputs, and an omitted state assignment preserves its value. Concrete counterexample validation covers Boolean and checked integer values. [SAL models and SXML exports](examples/sal/)
 
+## Desktop workbench
+
+The optional `desktop` feature builds a native Rust interface with GPUI. Configure the Yices path in `.etb/config/pdr.json` as described above. The workbench uses the same `etb verify` command as the CLI.
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked --features desktop --bins
+target/debug/etb-workbench .etb/runs target/debug/etb \
+  .etb/config/pdr.json examples/sal/sal_signal.sxml
+```
+
+Append a PVS configuration path such as `.etb/config/pvs.json` to replay proof candidates. To build a CLI that also supports federation, use `--features desktop,federation`.
+
+Edit **SAL SXML** and **Datalog rules**, then choose **Run verification**. Each run saves its own input snapshots, search profile, event log and JSON report under the run directory. The original files stay unchanged. **Cancel search** requests cooperative cancellation.
+
+Use the slider or arrow buttons to inspect a step. **Follow latest** resumes tracking new events. Expand frames, queries, solver answers and Datalog facts to see their contents. **Result & replay** shows the report, diagnostics and run path.
+
 ## Configure federation nodes
 
 `etb serve NODE_CONFIG` reads a JSON node configuration. The loopback runner creates temporary node configurations from its network manifest. Use the node configuration fields below when running nodes directly. [Loopback manifest](examples/federation/network.json) · [Node configuration schema](src/federation.rs)
